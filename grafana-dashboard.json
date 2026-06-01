@@ -1,0 +1,76 @@
+{
+  "title": "exchange-single",
+  "uid": "exchange-single",
+  "panels": [
+    {
+      "title": "Throughput (req/s)",
+      "targets": [
+        { "expr": "rate(ingress_requests_total[10s])", "legendFormat": "{{instance}}" }
+      ],
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 6 },
+      "fieldConfig": { "defaults": { "unit": "reqps" } }
+    },
+    {
+      "title": "Error Rate",
+      "targets": [
+        { "expr": "rate(ingress_rejected_total[10s]) + rate(ingress_rate_limited_total[10s]) + rate(ingress_unauthorized_total[10s])", "legendFormat": "errors" },
+        { "expr": "rate(ingress_requests_total[10s])", "legendFormat": "total" }
+      ],
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 6 }
+    },
+    {
+      "title": "Queue Depth",
+      "targets": [
+        { "expr": "response_pending_depth", "legendFormat": "response pending" }
+      ],
+      "gridPos": { "x": 0, "y": 6, "w": 8, "h": 5 }
+    },
+    {
+      "title": "Idempotency Cache Hits",
+      "targets": [
+        { "expr": "idempotency_cache_hits", "legendFormat": "hits" }
+      ],
+      "gridPos": { "x": 8, "y": 6, "w": 8, "h": 5 }
+    },
+    {
+      "title": "Market Data Published",
+      "targets": [
+        { "expr": "rate(market_data_trades_published[10s])", "legendFormat": "trades/s" }
+      ],
+      "gridPos": { "x": 16, "y": 6, "w": 8, "h": 5 }
+    },
+    {
+      "title": "Journal Sync Latency (p50/p95/p99)",
+      "targets": [
+        { "expr": "histogram_quantile(0.50, rate(event_journal_sync_seconds_bucket[30s]))", "legendFormat": "event p50" },
+        { "expr": "histogram_quantile(0.95, rate(event_journal_sync_seconds_bucket[30s]))", "legendFormat": "event p95" },
+        { "expr": "histogram_quantile(0.50, rate(command_journal_sync_seconds_bucket[30s]))", "legendFormat": "command p50" },
+        { "expr": "histogram_quantile(0.95, rate(command_journal_sync_seconds_bucket[30s]))", "legendFormat": "command p95" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 6 }
+    },
+    {
+      "title": "Batch Sizes",
+      "targets": [
+        { "expr": "rate(sequencer_batch_size_sum[30s]) / rate(sequencer_batch_size_count[30s])", "legendFormat": "sequencer avg" },
+        { "expr": "rate(event_batch_size_sum[30s]) / rate(event_batch_size_count[30s])", "legendFormat": "event avg" }
+      ],
+      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 6 }
+    },
+    {
+      "title": "Rejection Reasons",
+      "targets": [
+        { "expr": "rate(ingress_rejected_total[30s])", "legendFormat": "{{reason}}" }
+      ],
+      "gridPos": { "x": 0, "y": 17, "w": 12, "h": 5 }
+    },
+    {
+      "title": "Rate Limiter",
+      "targets": [
+        { "expr": "rate(ingress_rate_limited_total[10s])", "legendFormat": "rate limited" }
+      ],
+      "gridPos": { "x": 12, "y": 17, "w": 12, "h": 5 }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[package]
+name = "matching-core"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+domain.workspace = true
+orderbook.workspace = true
+crossbeam-channel.workspace = true
+metrics.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+account.workspace = true
+orderbook.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,10 @@
+[package]
+name = "account"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+domain.workspace = true
+hashbrown.workspace = true
+parking_lot.workspace = true

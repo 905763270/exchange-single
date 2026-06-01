@@ -1,0 +1,96 @@
+syntax = "proto3";
+package exchange;
+
+message SubmitOrder {
+  uint64 account_id = 1;
+  uint64 order_id = 2;
+  string symbol = 3;
+  int64 price_ticks = 4;
+  int64 qty_lots = 5;
+  string side = 6; // BUY / SELL
+  string tif = 7;  // GTC / IOC
+}
+
+message CancelOrder {
+  uint64 account_id = 1;
+  uint64 order_id = 2;
+  string symbol = 3;
+}
+
+message CommandEnvelope {
+  uint64 request_id = 1;
+  oneof body {
+    SubmitOrder submit = 10;
+    CancelOrder cancel = 11;
+  }
+}
+
+message BatchSubmitRequest {
+  string client_batch_id = 1;
+  repeated CommandEnvelope commands = 2;
+}
+
+message SequencedCommand {
+  uint64 seq = 1;
+  CommandEnvelope command = 2;
+}
+
+message ReceivedEvent {
+  uint64 request_id = 1;
+}
+
+message AcceptedEvent {
+  uint64 seq = 1;
+  uint64 order_id = 2;
+}
+
+message RejectedEvent {
+  optional uint64 seq = 1;
+  optional uint64 order_id = 2;
+  string reason = 3;
+}
+
+message OpenEvent {
+  uint64 seq = 1;
+  uint64 order_id = 2;
+  int64 remaining = 3;
+}
+
+message TradeEvent {
+  uint64 seq = 1;
+  uint64 maker_order_id = 2;
+  uint64 taker_order_id = 3;
+  int64 price_ticks = 4;
+  int64 qty_lots = 5;
+  uint64 maker_account_id = 6;
+  uint64 taker_account_id = 7;
+  string maker_side = 8;  // BUY / SELL
+}
+
+message CanceledEvent {
+  uint64 seq = 1;
+  uint64 order_id = 2;
+  int64 canceled = 3;
+}
+
+message EventEnvelope {
+  oneof body {
+    ReceivedEvent received = 1;
+    AcceptedEvent accepted = 2;
+    RejectedEvent rejected = 3;
+    OpenEvent open = 4;
+    TradeEvent trade = 5;
+    CanceledEvent canceled = 6;
+  }
+}
+
+message EventBatch {
+  repeated EventEnvelope events = 1;
+}
+
+message BatchSubmitResponse {
+  string status = 1;
+  string client_batch_id = 2;
+  uint64 command_count = 3;
+  repeated EventBatch event_batches = 4;
+}

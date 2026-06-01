@@ -1,0 +1,9 @@
+target/
+journal/
+
+.DS_Store
+.idea/
+
+*.log
+.pids/
+.logs/

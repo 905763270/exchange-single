@@ -1,0 +1,13 @@
+[package]
+name = "loadgen-rs"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+reqwest = { version = "0.12.28", features = ["json"] }
+domain.workspace = true
+protocol.workspace = true

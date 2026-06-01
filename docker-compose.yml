@@ -1,0 +1,112 @@
+services:
+  # ---- 基础设施 ----
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: exchange
+    ports:
+      - "5432:5432"
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c compute_query_id=on
+      -c wal_compression=on
+      -c synchronous_commit=off
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d exchange"]
+      interval: 3s
+      retries: 10
+
+  redis:
+    image: redis:8
+    ports:
+      - "6379:6379"
+
+  # ---- 撮合引擎 (按交易对分片) ----
+  engine-btc:
+    build: .
+    command: [engine-single]
+    environment:
+      ENGINE_SYMBOL: BTCUSDT
+      ENGINE_SOCKET_PATH: /data/sockets/engine-BTCUSDT.sock
+      ENGINE_JOURNAL_DIR: /data/journal/BTCUSDT
+    volumes:
+      - sockets:/data/sockets
+      - journal:/data/journal
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  engine-eth:
+    build: .
+    command: [engine-single]
+    environment:
+      ENGINE_SYMBOL: ETHUSDT
+      ENGINE_SOCKET_PATH: /data/sockets/engine-ETHUSDT.sock
+      ENGINE_JOURNAL_DIR: /data/journal/ETHUSDT
+    volumes:
+      - sockets:/data/sockets
+      - journal:/data/journal
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ---- HTTP 网关 (可 scale) ----
+  api-ingress:
+    build: .
+    command: [api-ingress]
+    environment:
+      API_INGRESS_ADDR: "0.0.0.0:8080"
+      ENGINE_SOCKET_PREFIX: /data/sockets/engine-
+      ENGINE_SYMBOLS: BTCUSDT,ETHUSDT
+      ENGINE_POOL_SIZE: "128"
+      RATE_LIMIT_RPS: "50000"
+      RATE_LIMIT_BURST: "100000"
+    volumes:
+      - sockets:/data/sockets
+    depends_on:
+      - engine-btc
+      - engine-eth
+
+  # ---- 负载均衡 ----
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-ingress
+
+  # ---- PostgreSQL 投影 ----
+  projector-btc:
+    build: .
+    command: [projector-pg]
+    environment:
+      PG_DSN: host=postgres dbname=exchange user=postgres password=postgres
+      EVENT_JOURNAL_PATH: /data/journal/BTCUSDT/event-000001.log
+    volumes:
+      - journal:/data/journal
+    depends_on:
+      - postgres
+      - engine-btc
+
+  projector-eth:
+    build: .
+    command: [projector-pg]
+    environment:
+      PG_DSN: host=postgres dbname=exchange user=postgres password=postgres
+      EVENT_JOURNAL_PATH: /data/journal/ETHUSDT/event-000001.log
+    volumes:
+      - journal:/data/journal
+    depends_on:
+      - postgres
+      - engine-eth
+
+volumes:
+  pgdata:
+  sockets:
+  journal:

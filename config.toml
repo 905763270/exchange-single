@@ -1,0 +1,28 @@
+# exchange-single 配置文件
+# 所有字段均可通过环境变量覆盖（如 ENGINE_SYMBOL=ETHUSDT）
+
+[engine]
+symbol = "BTCUSDT"
+socket_path = "/tmp/engine-BTCUSDT.sock"
+journal_dir = "journal/BTCUSDT"
+order_capacity = 100000
+
+[journal]
+# 持久化级别: strict | balanced | benchmark
+sync_mode = "balanced"
+# 段文件大小 (MB)
+segment_mb = 256
+# 保留段数
+keep_segments = 8
+
+[account]
+# 分片数（2的幂，位运算取模）
+shards = 8
+
+[snapshot]
+# 快照间隔 (秒)
+interval_secs = 30
+
+[export]
+# JSON Lines 事件导出路径（不设置则不导出）
+# event_path = "events.jsonl"
